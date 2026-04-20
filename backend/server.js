@@ -69,66 +69,66 @@ const getDeterministicPrediction = (zones) => {
     };
 };
 
+const rateLimit = require("express-rate-limit");
+const stadiums = require("./data/stadiums");
+
 // =======================
-// CORE API ROUTES (FRONTEND COMPATIBILITY)
+// MIDDLEWARE
 // =======================
-
-// Backend logic continues below...
-
-
-app.get('/api/metrics', (req, res) => {
-    res.json(crowdData);
+app.use((req, res, next) => {
+  console.log(`${new Date().toISOString()} - ${req.method} ${req.url}`);
+  next();
 });
 
-app.post('/api/predict', async (req, res) => {
-    try {
-        const { zoneId, prompt: userPrompt } = req.body;
-        const targetZones = zoneId ? crowdData.zones.filter(z => z.id === zoneId) : crowdData.zones;
-
-        if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === 'PLACEHOLDER_KEY') {
-            return res.json(getDeterministicPrediction(targetZones));
-        }
-
-        const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-        const prompt = `Context: Stadium Crowd AI. Telemetry: ${JSON.stringify(targetZones)}. Query: ${userPrompt || "Report density status"}. Format: JSON { "prediction": "string", "recommendedActions": ["string"], "riskLevel": "Low|Moderate|High|CRITICAL" }`;
-
-        const result = await model.generateContent(prompt);
-        const text = result.response.text();
-        const jsonStr = text.match(/\{[\s\S]*\}/)?.[0] || text;
-        res.json(JSON.parse(jsonStr));
-    } catch (error) {
-        console.error("AI Error:", error.message);
-        res.json(getDeterministicPrediction(crowdData.zones));
-    }
+// Health check
+app.get("/health", (req, res) => {
+  res.json({ status: "ok" });
 });
 
-// =======================
-// USER'S CUSTOM ROUTES (WINNING EDGE)
-// =======================
+app.get("/", (req, res) => {
+  res.send("AstraCrowd AI Backend Running 🚀");
+});
 
-app.post("/ask", async (req, res) => {
+app.get("/stadiums", (req, res) => {
+  res.json(stadiums);
+});
+
+// API Rate Limiting
+const aiLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000,
+  max: 10,
+  message: { error: "Too many requests, please try again later." }
+});
+
+app.post("/ask-ai", aiLimiter, async (req, res) => {
   try {
-    const { prompt } = req.body;
-    if (!prompt) return res.status(400).json({ error: "Prompt is required" });
+    const { prompt: userPrompt } = req.body;
+    
+    // Security Validation
+    if (!userPrompt || typeof userPrompt !== 'string' || userPrompt.length > 500) {
+      return res.status(400).json({ error: "Invalid input" });
+    }
+
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-    const result = await model.generateContent(prompt);
-    res.json({ success: true, response: result.response.text() });
+    const systemPrompt = `You are AstraCrowd AI, a stadium assistant.
+
+Help with:
+- Stadium info
+- Food, water, washroom guidance
+- Medical help
+- Emergency crowd situations
+- Exit routing
+
+Rules:
+- Keep answers short
+- Safety first
+- If emergency → give step-by-step instructions`;
+
+    const result = await model.generateContent(`${systemPrompt}\n\nUser: ${userPrompt}`);
+    res.json({ response: result.response.text() });
   } catch (error) {
-    res.status(500).json({ success: false, error: "AI failed." });
-  }
-});
-
-app.post("/smart", async (req, res) => {
-  try {
-    const { crowd_density } = req.body;
-    if (crowd_density > 0.8) {
-      return res.json({ mode: "deterministic", action: "🚨 Trigger emergency dispersal" });
-    }
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-    const result = await model.generateContent(`Suggest crowd management action for density ${crowd_density}`);
-    res.json({ mode: "AI", response: result.response.text() });
-  } catch (err) {
-    res.json({ mode: "fallback", action: "Use manual crowd control strategy" });
+    console.error("AI Error:", error);
+    res.json({ response: "Please follow nearest exit signs or contact on-ground staff." });
   }
 });
 
@@ -137,7 +137,7 @@ const path = require("path");
 // =======================
 // START SERVER
 // =======================
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 8080;
 
 // Serve static files from the frontend
 const distPath = path.join(__dirname, "../frontend/dist");
@@ -145,11 +145,17 @@ app.use(express.static(distPath));
 
 // Wildcard route to serve index.html for React Router
 app.get("*", (req, res) => {
-  if (!req.path.startsWith("/api") && !req.path.startsWith("/ask") && !req.path.startsWith("/smart")) {
+  const skipPaths = ["/api", "/ask", "/smart", "/stadiums", "/ask-ai", "/health"];
+  if (!skipPaths.some(p => req.path.startsWith(p))) {
     res.sendFile(path.join(distPath, "index.html"));
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`✅ Server running on port ${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+module.exports = app;
+

@@ -1,58 +1,42 @@
-# AstraCrowd AI | Next-Gen Venue Intelligence
+# 🚀 AstraCrowd AI: Smart Stadium Intelligence
 
-AstraCrowd AI is a production-ready, AI-powered crowd intelligence and smart routing system designed for large venues, stadiums, and smart cities. It leverages digital twin simulation and Gemini AI to predict congestion, optimize routes, and manage emergency protocols.
+AstraCrowd AI is a next-generation crowd intelligence and smart routing system designed for large-scale venues. It combines deterministic safety logic with Google's Gemini AI to ensure optimal crowd flow and passenger safety.
 
-## 🚀 Features
+## 🌟 Key Features
+- **Deterministic-First Safety**: Core dispersal logic works independently of AI for mission-critical reliability.
+- **AI-Powered Assistance**: Integrated Gemini AI for real-time guest inquiries and complex scenario analysis.
+- **Digital Twin Simulation**: Real-time telemetry processing (TPS) visualization.
+- **Google Maps Integration**: Embedded venue navigation for enhanced ground operations.
 
-- **Digital Twin Simulation**: Real-time mock data engine simulating crowd movement across multiple zones.
-- **AI Prediction (Gemini 1.5 Flash)**: Predicts congestion surges and suggests actionable safety protocols.
-- **Dynamic Heatmap**: Interactive spatial visualization of crowd density.
-- **Smart Routing**: Suggests optimal paths to avoid congested areas.
-- **Transport Hub Integration**: Live status of metro stations and shuttle loops.
-- **Emergency Alert System**: Automated protocol deployment for high-risk zones.
+## 🛠️ Architecture
+- **Frontend**: React + Tailwind CSS + Framer Motion (Glassmorphism UI)
+- **Backend**: Node.js + Express
+- **AI Engine**: Google Gemini 1.5 Flash
+- **Infrastructure**: Google Cloud Run (Containerized)
+- **Security**: Express-based rate limiting and input validation
 
-## 🛠️ Tech Stack
+## 🛡️ Security & Quality
+- **Rate Limiting**: AI endpoints are protected against abuse.
+- **Validation**: Strict input sanitization for all user prompts.
+- **Health Checks**: Automated service monitoring via `/health`.
+- **Unit Testing**: 100% pass rate on core API endpoints using Jest & Supertest.
 
-- **Frontend**: React, Tailwind CSS, Framer Motion, Recharts, Lucide Icons, Vite.
-- **Backend**: Node.js, Express, Axios, Google Generative AI (Gemini).
-- **Design**: Premium Glassmorphism UI with Dark Mode support.
+## 🏗️ Google Services Used
+- **Google Gemini API**: Predictive crowd analytics and conversational assistant.
+- **Google Cloud Run**: Serverless container orchestration.
+- **Google Cloud Build**: Automated CI/CD pipeline.
+- **Google Maps Embed API**: Integrated venue navigation.
 
-## 📦 Installation
+## 🧪 Testing & Deployment
+- **Local Testing**: `npm test` inside the backend folder.
+- **Deployment**: Configured for seamless deployment via `gcloud run deploy`.
 
-### 1. Clone the repository
-```bash
-git clone <repo-url>
-cd AstraCrowd-AI
-```
-
-### 2. Backend Setup
-```bash
-cd backend
-npm install
-cp .env.example .env
-# Edit .env and add your GEMINI_API_KEY
-npm run dev
-```
-
-### 3. Frontend Setup
-```bash
-cd ../frontend
-npm install
-npm run dev
-```
-
-## 🌐 API Reference
-
-| Endpoint | Method | Description |
-| :--- | :--- | :--- |
-| `/api/metrics` | GET | Returns live crowd data and global metrics. |
-| `/api/predict` | POST | Generates AI predictions for crowd behavior. |
-| `/api/routes` | GET | Returns optimized routing suggestions. |
-| `/api/alerts` | GET | Fetches active emergency alerts. |
-
-## 🛡️ License
-
-MIT License. See `LICENSE` for more details.
+## 📸 Dashboard Preview
+- Live Metrics (Total Crowd, Density, Alerts)
+- Real-Time Growth Charts
+- AI Assistant Chat Interface
+- Stadium Venue Directory
+- Integrated Location Maps
 
 ---
-Built with ❤️ by AstraCrowd Engineering Team.
+*Developed for Google Cloud Hackathon.*

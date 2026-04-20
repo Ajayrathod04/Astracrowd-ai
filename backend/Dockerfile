@@ -1,20 +1,12 @@
-# Use Node.js as the base image
-FROM node:20-slim
+FROM node:18
 
-# Set working directory
 WORKDIR /app
 
-# Copy package files
 COPY package*.json ./
+RUN npm install
 
-# Install dependencies
-RUN npm install --production
-
-# Copy remaining code
 COPY . .
 
-# Expose the API port
-EXPOSE 5000
+EXPOSE 8080
 
-# Start command
-CMD ["node", "server.js"]
+CMD ["npm", "start"]
