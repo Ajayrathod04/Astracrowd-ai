@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import axios from 'axios';
+import api from '../utils/api';
 import { Send, Bot, User, Zap, Sparkles, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -27,7 +27,7 @@ const Assistant = () => {
     setLoading(true);
 
     try {
-      const res = await axios.post('http://localhost:5000/api/predict', { prompt: input });
+      const res = await api.post('/api/predict', { prompt: input });
       const aiMsg = { 
         role: 'assistant', 
         content: res.data.prediction, 

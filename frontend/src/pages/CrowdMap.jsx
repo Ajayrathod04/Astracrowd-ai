@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../utils/api';
 import { motion } from 'framer-motion';
 import { MapPin, Info, AlertTriangle, TrendingUp, TrendingDown } from 'lucide-react';
 
@@ -8,9 +8,9 @@ const CrowdMap = () => {
   const [selectedZone, setSelectedZone] = useState(null);
 
   useEffect(() => {
-    const fetchZones = async () => {
+    const fetchZones  = async () => {
       try {
-        const res = await axios.get('http://localhost:5000/api/metrics');
+        const res = await api.get('/api/metrics');
         setZones(res.data.zones);
         if (!selectedZone) setSelectedZone(res.data.zones[0]);
       } catch (err) {

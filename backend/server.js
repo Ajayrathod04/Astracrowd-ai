@@ -73,9 +73,8 @@ const getDeterministicPrediction = (zones) => {
 // CORE API ROUTES (FRONTEND COMPATIBILITY)
 // =======================
 
-app.get("/", (req, res) => {
-    res.send("🚀 AstraCrowd AI Backend Running");
-});
+// Backend logic continues below...
+
 
 app.get('/api/metrics', (req, res) => {
     res.json(crowdData);
@@ -133,10 +132,24 @@ app.post("/smart", async (req, res) => {
   }
 });
 
+const path = require("path");
+
 // =======================
 // START SERVER
 // =======================
 const PORT = process.env.PORT || 5000;
+
+// Serve static files from the frontend
+const distPath = path.join(__dirname, "../frontend/dist");
+app.use(express.static(distPath));
+
+// Wildcard route to serve index.html for React Router
+app.get("*", (req, res) => {
+  if (!req.path.startsWith("/api") && !req.path.startsWith("/ask") && !req.path.startsWith("/smart")) {
+    res.sendFile(path.join(distPath, "index.html"));
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`✅ Server running on port ${PORT}`);
 });

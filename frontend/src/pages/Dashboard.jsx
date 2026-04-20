@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../utils/api';
 import { Users, Activity, Router, Radar, AlertCircle } from 'lucide-react';
 import MetricCard from '../components/MetricCard';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
@@ -12,7 +12,7 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await axios.get('http://localhost:5000/api/metrics');
+        const res = await api.get('/api/metrics');
         setMetrics(res.data);
         setHistory(prev => {
           const newPoint = {
